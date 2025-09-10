@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广西师范大学计算机学院社团部 - 固定导航栏</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding-top: 80px; /* 为固定导航栏留出空间 */
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 固定导航栏样式 */
+        nav {
+            background-color: rgba(10, 10, 10, 0.95);
+            padding: 15px 0;
+            position: fixed; /* 固定定位 */
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(66, 133, 244, 0.3);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            top: 0; /* 固定在顶部 */
+            left: 0;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo-img {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #4285F4 0%, #1a1a1a 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            border: 2px solid #4285F4;
+        }
+        
+        .logo-text {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        
+        .logo-text span {
+            color: #4285F4;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 30px;
+        }
+        
+        .nav-links a {
+            color: #e0e0e0;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+            font-size: 1.1rem;
+        }
+        
+        .nav-links a.active {
+            color: #4285F4;
+        }
+        
+        .nav-links a.active:after {
+            width: 100%;
+        }
+        
+        .nav-links a:hover {
+            color: #4285F4;
+        }
+        
+        .nav-links a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: #4285F4;
+            transition: width 0.3s;
+        }
+        
+        .nav-links a:hover:after {
+            width: 100%;
+        }
+        
+        /* 页面内容区域 */
+        #app {
+            min-height: 100vh;
+        }
+        
+        .page {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+        
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 英雄区域样式 */
+        .hero {
+            height: 80vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(66, 133, 244, 0.1), transparent);
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            text-align: center;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #4285F4, #76A7FC, #4285F4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shimmer 3s infinite linear;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 35px;
+            background: transparent;
+            color: #4285F4;
+            border: 2px solid #4285F4;
+            text-decoration: none;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            cursor: pointer;
+            border-radius: 30px;
+            margin: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .btn:hover {
+            background-color: #4285F4;
+            color: #0a0a0a;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(66, 133, 244, 0.3);
+        }
+        
+        .btn-filled {
+            background-color: #4285F4;
+            color: #0a0a0a;
+        }
+        
+        .btn-filled:hover {
+            background-color: transparent;
+            color: #4285F4;
+        }
+        
+        /* 部门介绍样式 */
+        .section {
+            padding: 80px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: #4285F4;
+            display: inline-block;
+            font-weight: 700;
+        }
+        
+        .section-title h2:after {
+            content: '';
+            display: block;
+            width: 70px;
+            height: 3px;
+            background: #4285F4;
+            margin: 15px auto;
+            border-radius: 3px;
+        }
+        
+        .section-title p {
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+        
+        /* 关于我们样式 */
+        .about-content {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+        
+        .about-text {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .about-text p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .about-text i {
+            margin-right: 10px;
+            width: 24px;
+            text-align: center;
+        }
+                .about-image-2 {
+  flex: 1;
+  min-width: 300px;
+  height: 800px;
+  background-image: url('https://github.com/gxnuCD/gxnuCD.github.io/raw/main/19.jpg'); /* 替换为实际图片路径 */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+}
+        
+        .about-image-2::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            
+            opacity: 0.8;
+        }
+        
+        .about-image {
+  flex: 1;
+  min-width: 300px;
+  height: 550px;
+  background-image: url('https://github.com/gxnuCD/gxnuCD.github.io/raw/main/19.jpg'); /* 替换为实际图片路径 */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+}
+        
+        .about-image::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            
+            opacity: 0.8;
+        }
+        
+        /* 团队成员样式 */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+        
+        .team-member {
+            background: linear-gradient(145deg, #151515, #1e1e1e);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(66, 133, 244, 0.2);
+            cursor: pointer;
+        }
+        
+        .team-member:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(66, 133, 244, 0.2);
+        }
+        
+        .member-image {
+            height: 320px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .member-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .team-member:hover .member-image img {
+            transform: scale(1.1);
+        }
+        
+        .member-info {
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .member-info h3 {
+            color: #4285F4;
+            margin-bottom: 8px;
+            font-size: 1.4rem;
+        }
+        
+        .member-info p {
+            color: #a0a0a0;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+        
+        .member-social {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .member-social a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #252525;
+            color: #4285F4;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .member-social a:hover {
+            background: #4285F4;
+            color: #0a0a0a;
+            transform: translateY(-3px);
+        }
+        
+        /* 社团活动样式 */
+        .activities {
+            background: linear-gradient(to right, #151515, #0a0a0a);
+            padding: 80px 0;
+        }
+        
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .activity-card {
+            background: rgba(20, 20, 20, 0.7);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+            border: 1px solid rgba(66, 133, 244, 0.2);
+        }
+        
+        .activity-card:hover {
+            transform: translateY(-8px);
+        }
+        
+        .activity-image {
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .activity-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .activity-card:hover .activity-image img {
+            transform: scale(1.1);
+        }
+        
+        .activity-info {
+            padding: 25px;
+        }
+        
+        .activity-info h3 {
+            color: #4285F4;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .activity-info p {
+            color: #a0a0a0;
+            margin-bottom: 20px;
+        }
+        
+        /* 联系我们样式 */
+        .contact-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+        
+        .contact-info {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .contact-info h3 {
+            color: #4285F4;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .contact-details {
+            margin-top: 30px;
+        }
+        
+        .contact-details div {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .contact-details i {
+            color: #4285F4;
+            margin-right: 15px;
+            font-size: 1.5rem;
+            width: 30px;
+        }
+        
+        .map-container {
+            flex: 1;
+            min-width: 300px;
+            height: 400px;
+            background: linear-gradient(45deg, #151515, #2a2a2a);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            
+        }
+        
+        .map-placeholder {
+  width: 100%;
+  height: 100%;
+  /* 移除 flex 布局相关属性（原用于文字居中，图片不需要） */
+  /* display: flex; */
+  /* align-items: center; */
+  /* justify-content: center; */
+  /* 替换背景渐变为图片 */
+  background-image: url('https://github.com/gxnuCD/gxnuCD.github.io/raw/main/21.jpg'); /* 例如：./images/map.jpg 或网络图片 URL */
+  background-size: cover; /* 图片覆盖容器，保持比例（推荐） */
+  background-position: center; /* 图片居中显示 */
+  background-repeat: no-repeat; /* 禁止图片重复 */
+  /* 移除文字相关样式（原占位文字不再需要） */
+  /* color: white; */
+  /* font-size: 1.2rem; */
+  /* text-align: center; */
+  /* padding: 20px; */
+  opacity: 0.8; /* 可选：保留透明度（如需完全不透明可删除此行） */
+}
+        
+        /* 页脚样式 */
+        footer {
+            background-color: #080808;
+            padding: 60px 0 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-column {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .footer-column h3 {
+            color: #4285F4;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+        
+        .footer-column p, .footer-column li {
+            margin-bottom: 15px;
+            color: #a0a0a0;
+            font-size: 1.05rem;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column a {
+            color: #a0a0a0;
+            text-decoration: none;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        
+        .footer-column a:hover {
+            color: #4285F4;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #151515;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+            color: #e0e0e0;
+            text-decoration: none;
+        }
+        
+        .social-links a:hover {
+            background: #4285F4;
+            color: #0a0a0a;
+            transform: translateY(-5px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+        
+        /* 人物详情弹窗样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: linear-gradient(145deg, #151515, #1e1e1e);
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(66, 133, 244, 0.3);
+            transform: translateY(50px);
+            transition: transform 0.3s;
+        }
+        
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: #a0a0a0;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .modal-close:hover {
+            color: #4285F4;
+        }
+        
+        .modal-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .modal-header h2 {
+            color: #4285F4;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .modal-header p {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+        
+        .modal-body {
+            margin-bottom: 25px;
+        }
+        
+        .modal-info {
+            margin-bottom: 20px;
+        }
+        
+        .modal-info-item {
+            display: flex;
+            margin-bottom: 15px;
+            align-items: flex-start;
+        }
+        
+        .modal-info-item i {
+            color: #4285F4;
+            font-size: 1.2rem;
+            width: 25px;
+            margin-right: 10px;
+            margin-top: 3px;
+        }
+        
+        .modal-info-item span {
+            color: #e0e0e0;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .modal-quote {
+            background: rgba(66, 133, 244, 0.1);
+            border-left: 4px solid #4285F4;
+            padding: 15px;
+            border-radius: 0 5px 5px 0;
+            margin-top: 20px;
+        }
+        
+        .modal-quote p {
+            color: #e0e0e0;
+            font-style: italic;
+            margin: 0;
+            font-size: 1.1rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 70px;
+            }
+            
+            nav {
+                padding: 10px 0;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .menu-toggle {
+                display: block;
+                font-size: 1.5rem;
+                color: #e0e0e0;
+                cursor: pointer;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            .modal-header h2 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 固定导航栏 -->
+        <nav>
+            <div class="container nav-container">
+                <div class="logo">
+                    <div class="logo-img">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <div class="logo-text">广西师范大学<span>计算机学院</span></div>
+                </div>
+                <ul class="nav-links">
+                    <li><a :class="{ active: currentPage === 'home' }" @click="switchPage('home')">首页</a></li>
+                    <li><a :class="{ active: currentPage === 'about' }" @click="switchPage('about')">关于我们</a></li>
+                    <li><a :class="{ active: currentPage === 'team' }" @click="switchPage('team')">团队成员</a></li>
+                    <li><a :class="{ active: currentPage === 'activities' }" @click="switchPage('activities')">社团活动</a></li>
+                    <li><a :class="{ active: currentPage === 'contact' }" @click="switchPage('contact')">联系我们</a></li>
+                </ul>
+                <div class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 首页 -->
+        <section id="home-page" class="page" :class="{ active: currentPage === 'home' }">
+            <!-- 英雄区域 -->
+            <div class="hero">
+                <div class="container hero-content">
+                    <h1>广西师范大学计算机学院社团部</h1>
+                    <p>我们致力于计算机技术的推广与创新，为学生提供技术交流与实践的平台，培养技术和创新者。</p>
+                    <div>
+                        <a class="btn" @click="switchPage('about')">了解更多</a>
+                        <a class="btn btn-filled" @click="switchPage('contact')">加入我们</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 特色介绍 -->
+            <div class="section">
+                <div class="container">
+                    <div class="section-title">
+                        <h2>我们的特色</h2>
+                        <p>社团部提供多样化的技术活动和资源，帮助学生提升技能和实践能力</p>
+                    </div>
+                    <div class="about-content">
+                        <div class="about-text">
+                            <p><i class="fas fa-code" style="color: #4285F4;"></i> 搭建学生-社团-学校沟通桥梁，解决社团运营难题</p>
+                            <p><i class="fas fa-chalkboard-teacher" style="color: #4285F4;"></i>策划社团文化节、风采展、主题市集，丰富校园生活</p>
+                            <p><i class="fas fa-project-diagram" style="color: #4285F4;"></i> 提供场地、物资、审批全流程协助，让每个创意落地</p>
+                            <p><i class="fas fa-users" style="color: #4285F4;"></i> 团队协作环境，培养沟通与合作能力</p>
+                        </div>
+                        <div class="about-image-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 关于我们页面 -->
+        <section id="about-page" class="page" :class="{ active: currentPage === 'about' }">
+            <div class="section">
+                <div class="container">
+                    <div class="section-title">
+                        <h2>关于我们</h2>
+                        <p>广西师范大学计算机学院社团部成立于2010年，是学院最具影响力的学生组织之一</p>
+                    </div>
+                    <div class="about-content">
+                        <div class="about-text">
+                            <p>计算机学院社团部是校园活动的「幕后保障队」——我们穿梭在仓库与场地之间，用物资搬运、设备调试、现场布置的默默付出，让每个社团活动顺利落地。</p>
+                            <p>物资全流程管理：从帐篷、桌椅到音响、展板，提前盘点、按需调配，确保活动物资“零误差”送达现场 </p>
+                            <p>活动现场攻坚：活动前搭建舞台、调试设备，活动中机动补位，活动后整理收纳，全程在线的“应急支援兵” </p>
+                            <p>跨部门协作保障：对接学生会、后勤部，协调场地借用、车辆运输，打通物资流转的“最后一公里”</p>
+                            <p>我们或许不站在聚光灯下，但社团的每一次精彩呈现，都离不开物资的准时到位与场地的妥善布置。用汗水保障活动顺利，用细节支撑社团成长——这就是我们作为“幕后搬运工”的责任与骄傲。  </p>
+                        </div>
+                        <div class="about-image"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 团队成员页面 -->
+        <section id="team-page" class="page" :class="{ active: currentPage === 'team' }">
+            <div class="section">
+                <div class="container">
+                    <div class="section-title">
+                        <h2>团队成员</h2>
+                        <p>认识我们优秀的团队成员，我们来自计算机学院的不同专业和年级</p>
+                    </div>
+                    <div class="team-grid">
+                        <div class="team-member" v-for="member in teamMembers" :key="member.id" @click="openModal(member)">
+                            <div class="member-image">
+                                <img :src="member.image" :alt="member.name">
+                            </div>
+                            <div class="member-info">
+                                <h3>{{ member.name }}</h3>
+                                <p>{{ member.position }}</p>
+                                <p>{{ member.department }}</p>
+                                <div class="member-social">
+                                    <a href="#"><i class="fab fa-weixin"></i></a>
+                                    <a href="#"><i class="fab fa-qq"></i></a>
+                                    <a href="#"><i class="fas fa-envelope"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 社团活动页面 -->
+        <section id="activities-page" class="page" :class="{ active: currentPage === 'activities' }">
+            <div class="activities">
+                <div class="container">
+                    <div class="section-title">
+                        <h2>社团活动</h2>
+                        <p>我们不仅仅只能一起搬运物资，也可以一起部门团建</p>
+                    </div>
+                    <div class="activities-grid">
+                        <div class="activity-card" v-for="activity in activities" :key="activity.id">
+                            <div class="activity-image">
+                                <img :src="activity.image" :alt="activity.title">
+                            </div>
+                           <div class="activity-info">
+                                <h3>{{ activity.title }}</h3>
+                                <p>{{ activity.description }}</p>
+                                <a class="btn">查看详情</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 联系我们页面 -->
+        <section id="contact-page" class="page" :class="{ active: currentPage === 'contact' }">
+            <div class="section">
+                <div class="container">
+                    <div class="section-title">
+                        <h2>联系我们</h2>
+                        <p>欢迎与我们取得联系，加入计算机学院社团部</p>
+                    </div>
+                    <div class="contact-content">
+                        <div class="contact-info">
+                            <h3>加入社团部</h3>
+                            <p>无论你是美女还是帅哥，只要对社团充满热情，都欢迎加入我们！</p>
+                            
+                            <div class="contact-details">
+                                <div>
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>广西桂林市雁山区广西师范大学计算机学院</span>
+                                </div>
+                                <div>
+                                    <i class="fas fa-phone"></i>
+                                    <span>qq群：972882738</span>
+                                </div>
+                                <div>
+                                    <i class="fas fa-envelope"></i>
+                                    <span>972882738@qq.com</span>
+                                </div>
+                                <div>
+                                    <i class="fas fa-clock"></i>
+                                    <span>我们在社团部</span>
+                                    <p style="color: rgb(242, 255, 0);">等你</p>
+                                 
+                                </div>
+                                 <div>
+                                    <i class="fas fa-envelope"></i>
+                                    <span>广西师范大学官网</span>
+                                     <a href="https://sso-443.webvpn.gxnu.edu.cn/">"https://gxnu.edu.cn/</a>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="map-container">
+                            <div class="map-placeholder">
+                               
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 人物详情弹窗 -->
+        <div class="modal-overlay" :class="{ active: showModal }" @click.self="closeModal">
+            <div class="modal-content">
+                <div class="modal-close" @click="closeModal">
+                    <i class="fas fa-times"></i>
+                </div>
+                <div class="modal-header">
+                    <h2>{{ selectedMember.name }}</h2>
+                    <p>{{ selectedMember.position }} · {{ selectedMember.department }}</p>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-info">
+                        <div class="modal-info-item">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>专业方向: {{ selectedMember.major }}</span>
+                        </div>
+                        <div class="modal-info-item">
+                            <i class="fas fa-star"></i>
+                            <span>技能特长: {{ selectedMember.skills }}</span>
+                        </div>
+                        <div class="modal-info-item">
+                            <i class="fas fa-trophy"></i>
+                            <span>性格特点: {{ selectedMember.achievements }}</span>
+                        </div>
+                    </div>
+                    <div class="modal-quote">
+                        <p>"{{ selectedMember.quote }}"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-column">
+                        <h3>广西师范大学计算机学院社团部</h3>
+                        <p>我们致力于计算机技术的推广与创新，为学生提供技术交流与实践的平台。</p>
+                        <div class="social-links">
+                            <a href="#"><i class="fab fa-weixin"></i></a>
+                            <a href="#"><i class="fab fa-qq"></i></a>
+                            <a href="#"><i class="fab fa-weibo"></i></a>
+                            <a href="#"><i class="fab fa-github"></i></a>
+                        </div>
+                    </div>
+                    <div class="footer-column">
+                        <h3>快速链接</h3>
+                        <ul>
+                            <li><a @click="switchPage('home')">首页</a></li>
+                            <li><a @click="switchPage('about')">关于我们</a></li>
+                            <li><a @click="switchPage('team')">团队成员</a></li>
+                            <li><a @click="switchPage('activities')">社团活动</a></li>
+                            <li><a @click="switchPage('contact')">联系我们</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="copyright">
+                    <p>&copy; 2023 广西师范大学计算机学院社团部. 保留所有权利.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                currentPage: 'home',
+                showModal: false,
+                selectedMember: {
+                    name: '',
+                    position: '',
+                    department: '',
+                    major: '',
+                    skills: '',
+                    achievements: '',
+                    quote: ''
+                },
+                teamMembers: [
+                    { 
+                        id: 1, 
+                        name: '覃缘', 
+                        position: '23级社团部部长', 
+                        department: '数据科学与大数据技术',
+                        major: '大数据分析与挖掘',
+                        skills: '熟练掌握Hadoop、Spark等分布式计算框架',
+                        achievements: '善解人意，关心团队成员的情绪，是大家的“知心姐姐”',
+                        quote: '生活不是等待风暴过去，而是学会在雨中跳舞',
+                        image: 'https://github.com/gxnuCD/gxnuCD.github.io/raw/main/13.jpg' 
+                    },
+                    { 
+                        id: 2, 
+                        name: '李志豪', 
+                        position: '24级社团部部长', 
+                        department: '软件工程专业',
+                        major: '后端开发与系统架构',
+                        skills: '精通Vue.js/React + Spring Boot，熟悉DevOps工具链（Git、Docker、Jenkins）',
+                        achievements: '思维活跃，常有天马行空的好点子，为活动增添独特亮点',
+                        quote: '每一天都是新的开始，深呼吸，微笑前行',
+                        image: 'https://github.com/gxnuCD/gxnuCD.github.io/raw/main/12.jpg' 
+                    },
+                    { 
+                        id: 3, 
+                        name: '莫乃洁', 
+                        position: '24级社团副部长', 
+                        department: '软件工程专业',
+                        major: '数据分析与机器学习',
+                        skills: '掌握Selenium、JUnit、Postman等测试工具，擅长性能测试与持续集成流程',
+                        achievements: '热爱篮球、跑步等运动，充满活力，能带动大家锻炼身体',
+                        quote: '种一棵树最好的时间是十年前，其次是现在',
+                        image: 'https://github.com/gxnuCD/gxnuCD.github.io/raw/main/e87293b326a2509c0351c8ad4885ed53.jpg' 
+                    },
+                    { 
+                        id: 4, 
+                        name: '龚志明', 
+                        position: '25级社团部部长', 
+                        department: '计算机科学与技术',
+                        major: '网络安全与云计算',
+                        skills: '深入理解分布式系统、云计算（Kubernetes、AWS/GCP），能设计高可用、可扩展的架构方案',
+                        achievements: '做事细致认真，责任心强，是团队中的“定心丸”',
+                        quote: '乌云背后总是阳光，黑暗之后必有黎明',
+                        image: 'https://github.com/gxnuCD/gxnuCD.github.io/raw/main/11.jpg' 
+                    },
+                    { 
+                        id: 5, 
+                        name: '黄于飞', 
+                        position: '25级社团部副部长', 
+                        department: '软件工程专业',
+                        major: '机器学习与深度学习',
+                        skills: '软件测试与质量保障',
+                        achievements: '成绩优异且乐于分享，能高效推进社团项目',
+                        quote: '快乐不是拥有更多，而是珍惜已有',
+                        image: 'https://github.com/gxnuCD/gxnuCD.github.io/raw/main/Image_1757255142020.jpg' 
+                    },
+                    { 
+                        id: 6, 
+                        name: '苏冠鸿', 
+                        position: '25级社团部副部长', 
+                        department: '数据科学与大数据技术',
+                        major: '机器学习与人工智能',
+                        skills: '精通Python（Scikit-learn、TensorFlow、PyTorch），擅长分类、聚类、预测等算法建模',
+                        achievements: '乐观幽默，善于活跃团队气氛，总能带动周围人的积极性',
+                        quote: '最大的风险不是失败，而是从未尝试',
+                        image: 'https://github.com/gxnuCD/gxnuCD.github.io/raw/main/f070cb3167739cd2a230f98744baeee3.jpg' 
+                    },
+                    { 
+                        id: 7, 
+                        name: '陈子苓', 
+                        position: '24级社团部干事', 
+                        department: '数据科学与大数据技术',
+                        major: '数据治理与数据安全',
+                        skills: '熟练使用Tableau、Power BI、Echarts等工具，能够将复杂数据转化为直观图表',
+                        achievements: '耐心负责，擅长整理资料和物资管理，是幕后功臣',
+                        quote: '跌倒是暂时的，站起来才是永恒的姿态',
+                        image: 'https://github.com/gxnuCD/gxnuCD.github.io/raw/main/1544fd6c65ac456899a78bb9e4e8be17.jpg' 
+                    },
+                    { 
+                        id: 8, 
+                        name: '冯晨熙', 
+                        position: '24级社团部干事', 
+                        department: '数据科学与大数据技术',
+                        major: '商业智能与数据决策',
+                        skills: '掌握数据清洗、集成与调度工具（如Kettle、Airflow），保障数据质量与流程自动化',
+                        achievements: '自信大方，舞台表现力强，总能吸引全场目光',
+                        quote: '生活就像一面镜子，你笑它便笑，你哭它便哭',
+                        image: 'https://github.com/gxnuCD/gxnuCD.github.io/raw/main/22.jpg' 
+                    }
+                ],
+                activities: [
+                    { id: 1, title: '合作共赢', description: '单丝不成线，独木不成林', image: 'https://github.com/gxnuCD/gxnuCD.github.io/raw/main/17.jpg' },
+                    { id: 2, title: '部门团建', description: '能让社团成员在交流互动中，拓宽视野，助力大家在专业成长道路上稳步前行。', image: 'https://github.com/gxnuCD/gxnuCD.github.io/raw/main/15.jpg' },
+                    { id: 3, title: '搬运物资', description: '这是一场无声的接力，每个人都是关键一环，保障着物资供应链的顺畅', image: 'https://github.com/gxnuCD/gxnuCD.github.io/raw/main/16.jpg' }
+                ]
+            },
+            methods: {
+                switchPage(page) {
+                    this.currentPage = page;
+                    window.scrollTo(0, 0);
+                },
+                openModal(member) {
+                    this.selectedMember = member;
+                    this.showModal = true;
+                    // 禁止背景滚动
+                    document.body.style.overflow = 'hidden';
+                },
+                closeModal() {
+                    this.showModal = false;
+                    // 恢复背景滚动
+                    document.body.style.overflow = 'auto';
+                }
+            },
+            mounted() {
+                // 检查URL哈希值并切换到相应页面
+                const hash = window.location.hash.substring(1);
+                if (hash && ['home', 'about', 'team', 'activities', 'contact'].includes(hash)) {
+                    this.currentPage = hash;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
